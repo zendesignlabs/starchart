@@ -1,0 +1,30 @@
+{
+  "name": "ephemeris-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@astrodraw/astrochart": "^3.0.2",
+    "@fastify/cors": "^10.0.0",
+    "dotenv": "^16.0.0",
+    "fastify": "^5.0.0",
+    "jsdom": "^25.0.0",
+    "puppeteer": "^24.39.1",
+    "sweph": "2.10.0-10"
+  },
+  "devDependencies": {
+    "@types/jsdom": "^21.0.0",
+    "@types/node": "^22.0.0",
+    "tsx": "^4.0.0",
+    "typescript": "^5.0.0",
+    "undici": "^8.1.0",
+    "vitest": "^3.0.0"
+  },
+  "license": "AGPL-3.0-or-later"
+}

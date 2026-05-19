@@ -1,0 +1,230 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Person {
+  id            String   @id @default(cuid())
+  userId        String
+  name          String
+  birthDatetime DateTime
+  birthTimezone String   @default("UTC")
+  birthLat      Float
+  birthLng      Float
+  birthPlace    String
+  notes         String?
+  chartData     Json?
+  paranData     Json?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  reports             Report[]
+  solarReturnCharts   SolarReturnChart[]
+
+  @@index([userId])
+}
+
+model SolarReturnChart {
+  id                  String   @id @default(cuid())
+  userId              String
+  personId            String
+  returnYear          Int
+  returnDatetime      DateTime
+  locationLabel       String
+  locationLat         Float
+  locationLng         Float
+  locationMode        String
+  chartData           Json
+  coverageWindowEnd   DateTime
+  generatorVersion    String   @default("v1")
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  person              Person   @relation(fields: [personId], references: [id])
+  reports             Report[]
+
+  @@unique([personId, returnYear])
+  @@index([userId])
+  @@index([personId])
+}
+
+model Report {
+  id                   String       @id @default(cuid())
+  personId             String
+  userId               String
+  title                String
+  contentJson          Json         @default("{}")
+  status               ReportStatus @default(DRAFT)
+  reportType           ReportType   @default(RELOCATION)
+  locationName         String?
+  locationLat          Float?
+  locationLng          Float?
+  reportContext        String?
+  shareToken           String?      @unique
+  sharePasswordHash    String?
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+  publishedContentJson Json?
+  person               Person            @relation(fields: [personId], references: [id])
+  solarReturnChartId   String?
+  solarReturnChart     SolarReturnChart? @relation(fields: [solarReturnChartId], references: [id])
+
+  @@index([userId])
+}
+
+model Macro {
+  id          String      @id @default(cuid())
+  userId      String
+  category    String
+  triggerKey  String
+  title       String
+  contentJson Json        @default("{}")
+  layout      MacroLayout @default(SINGLE)
+  images      Json        @default("[]")
+  tags        Json        @default("{}")
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@unique([userId, triggerKey])
+  @@index([userId])
+}
+
+model Writing {
+  id                   String        @id @default(cuid())
+  userId               String
+  title                String        @default("Untitled Writing")
+  contentJson          Json          @default("{}")
+  chartContextsJson    Json          @default("[]")
+  status               WritingStatus @default(DRAFT)
+  shareToken           String?       @unique
+  sharePasswordHash    String?
+  publishedContentJson Json?
+  ghostPostId          String?
+  ghostPostUrl         String?
+  ghostPostSlug        String?
+  ghostUpdatedAt       String?
+  ghostLastSyncHash    String?
+  ghostLastSyncedAt    DateTime?
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+
+  @@index([userId])
+  @@index([ghostPostId])
+}
+
+model PractitionerProfile {
+  id                  String   @id @default(cuid())
+  userId              String   @unique
+  name                String   @default("")
+  practiceName        String   @default("")
+  website             String   @default("")
+  signatureText       String   @default("")
+  defaultMapStyle     String   @default("dataviz-dark")
+  pdfPageSize         String   @default("A4")
+  defaultTransitLat   Float?
+  defaultTransitLng   Float?
+  defaultTransitName  String?
+  // Phase 9 — Dashboard defaults (SET-01..03 + DASH-09 persistence)
+  defaultOrb           Decimal? @db.Decimal(3, 2)
+  animationTickSpeed   String?
+  defaultMinorAspects  Boolean?
+  dashboardPreferences Json?
+  ghostUrl             String?
+  ghostAdminApiKeyCiphertext String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model City {
+  id              String   @id @default(cuid())
+  name            String
+  country         String
+  countryCode     String
+  adminRegion     String?
+  lat             Float
+  lng             Float
+  population      Int
+  scaleRank       Int      @default(0)
+  isCapital       Boolean  @default(false)
+  isSpiritualSite Boolean  @default(false)
+  spiritualTier   Int?
+  spiritualNotes  String?
+  createdAt       DateTime @default(now())
+
+  @@index([countryCode])
+  @@index([isSpiritualSite])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model spatial_ref_sys {
+  srid      Int     @id
+  auth_name String? @db.VarChar(256)
+  auth_srid Int?
+  srtext    String? @db.VarChar(2048)
+  proj4text String? @db.VarChar(2048)
+}
+
+model WaitlistEntry {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
+
+model InviteToken {
+  id              String    @id @default(cuid())
+  token           String    @unique
+  email           String    @unique
+  waitlistEntryId String?
+  expiresAt       DateTime
+  usedAt          DateTime?
+  createdAt       DateTime  @default(now())
+  createdBy       String
+
+  @@index([token])
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  actorId   String
+  action    String
+  targetId  String?
+  reason    String?
+  metadata  Json     @default("{}")
+  createdAt DateTime @default(now())
+
+  @@index([actorId])
+  @@index([action])
+  @@index([createdAt])
+}
+
+model AppConfig {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+  updatedBy String?
+}
+
+enum ReportStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum ReportType {
+  RELOCATION
+  NATAL
+  SOLAR_RETURN
+  TRANSIT
+  SYNASTRY
+}
+
+enum MacroLayout {
+  SINGLE
+  TWO_COLUMN
+}
+
+enum WritingStatus {
+  DRAFT
+  PUBLISHED
+}

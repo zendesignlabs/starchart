@@ -1,0 +1,13 @@
+node_modules
+.env*
+.next
+.DS_Store
+certificates
+tsconfig.tsbuildinfo
+ephemeris-service/node_modules
+ephemeris-service/dist
+ephemeris-service/.env
+.vercel
+.claude/
+test-results/
+ephemeris-service/hd_calc.mjs

@@ -1,0 +1,3 @@
+# Phase 7 spike bench results (keep .gitkeep so dir exists)
+bench/results/*
+!bench/results/.gitkeep

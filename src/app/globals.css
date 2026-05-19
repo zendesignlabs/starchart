@@ -1,0 +1,396 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  /* Neobrutalist palette */
+  --color-background-primary:   #FFFEF9;
+  --color-background-secondary: #F5F3E7;
+  --color-text-primary:         #0A0A0A;
+  --color-text-secondary:       #3D3D3D;
+  --color-accent-yellow:        #FFE500;
+  --color-accent-pink:          #FF6B9D;
+  --color-accent-blue:          #00A8FF;
+  --color-accent-green:         #00FF87;
+  --color-accent-purple:        #BD00FF;
+  --color-border-black:         #0A0A0A;
+
+  /* shadcn semantic tokens */
+  --color-background:            #FFFEF9;
+  --color-foreground:            #0A0A0A;
+  --color-card:                  #FFFEF9;
+  --color-card-foreground:       #0A0A0A;
+  --color-popover:               #FFFEF9;
+  --color-popover-foreground:    #0A0A0A;
+  --color-primary:               #0A0A0A;
+  --color-primary-foreground:    #FFFEF9;
+  --color-secondary:             #F5F3E7;
+  --color-secondary-foreground:  #0A0A0A;
+  --color-muted:                 #F5F3E7;
+  --color-muted-foreground:      #3D3D3D;
+  --color-accent:                #FFE500;
+  --color-accent-foreground:     #0A0A0A;
+  --color-destructive:           #FF0000;
+  --color-destructive-foreground: #FFFEF9;
+  --color-border:                #0A0A0A;
+  --color-input:                 #0A0A0A;
+  --color-ring:                  #0A0A0A;
+
+  /* Sidebar */
+  --color-sidebar:                    #FFFEF9;
+  --color-sidebar-foreground:         #0A0A0A;
+  --color-sidebar-primary:            #0A0A0A;
+  --color-sidebar-primary-foreground: #FFFEF9;
+  --color-sidebar-accent:             #FFE500;
+  --color-sidebar-accent-foreground:  #0A0A0A;
+  --color-sidebar-border:             #0A0A0A;
+  --color-sidebar-ring:               #0A0A0A;
+
+  /* Chart colors */
+  --color-chart-1: #00A8FF;
+  --color-chart-2: #FF6B9D;
+  --color-chart-3: #00FF87;
+  --color-chart-4: #BD00FF;
+  --color-chart-5: #FFE500;
+
+  /* Radius — 0px everywhere (neobrutalist) */
+  --radius-sm:  0px;
+  --radius-md:  0px;
+  --radius-lg:  0px;
+  --radius-xl:  0px;
+  --radius-2xl: 0px;
+
+  /* shadcn accordion keyframes (from shadcn/tailwind.css — merged here to avoid separate @theme block) */
+  @keyframes accordion-down {
+    from { height: 0; }
+    to { height: var(--radix-accordion-content-height, var(--accordion-panel-height, auto)); }
+  }
+  @keyframes accordion-up {
+    from { height: var(--radix-accordion-content-height, var(--accordion-panel-height, auto)); }
+    to { height: 0; }
+  }
+}
+
+/* shadcn custom variants (from shadcn/tailwind.css — imported separately since they're not @theme) */
+@custom-variant data-open {
+  &:where([data-state="open"]),
+  &:where([data-open]:not([data-open="false"])) { @slot; }
+}
+@custom-variant data-closed {
+  &:where([data-state="closed"]),
+  &:where([data-closed]:not([data-closed="false"])) { @slot; }
+}
+@custom-variant data-checked {
+  &:where([data-state="checked"]),
+  &:where([data-checked]:not([data-checked="false"])) { @slot; }
+}
+@custom-variant data-unchecked {
+  &:where([data-state="unchecked"]),
+  &:where([data-unchecked]:not([data-unchecked="false"])) { @slot; }
+}
+@custom-variant data-selected {
+  &:where([data-selected="true"]) { @slot; }
+}
+@custom-variant data-disabled {
+  &:where([data-disabled="true"]),
+  &:where([data-disabled]:not([data-disabled="false"])) { @slot; }
+}
+@custom-variant data-active {
+  &:where([data-state="active"]),
+  &:where([data-active]:not([data-active="false"])) { @slot; }
+}
+@custom-variant data-horizontal {
+  &:where([data-orientation="horizontal"]) { @slot; }
+}
+@custom-variant data-vertical {
+  &:where([data-orientation="vertical"]) { @slot; }
+}
+
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+:root {
+  --radius: 0px;
+  --font-weight-medium: 700;
+  --font-weight-normal: 500;
+}
+
+@layer base {
+  [data-sonner-toast][data-mounted="true"][data-visible="true"] {
+    opacity: 1 !important;
+    background: #FFFEF9 !important;
+    color: #0A0A0A !important;
+    mix-blend-mode: normal !important;
+  }
+
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-inter), var(--font-symbols), -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 500;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-space-grotesk), var(--font-inter), var(--font-symbols), sans-serif;
+    font-weight: 700;
+  }
+
+  label {
+    font-weight: 700;
+  }
+
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    border-radius: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%230A0A0A' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    padding-right: 2.25rem;
+  }
+
+  input, textarea {
+    border-radius: 0;
+  }
+
+  button {
+    font-weight: 700;
+  }
+
+  /* TipTap editor canvas */
+  .ProseMirror {
+    font-family: var(--font-inter), var(--font-symbols), sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.7;
+    color: #0A0A0A;
+    outline: none;
+    min-height: 70vh;
+    padding-bottom: 50vh;
+  }
+
+  @media (max-width: 639px) {
+    .ProseMirror {
+      min-height: 50vh;
+      padding-bottom: 30vh;
+    }
+    .ProseMirror h1 { font-size: 1.75rem; }
+    .ProseMirror h2 { font-size: 1.5rem; }
+    .ProseMirror h3 { font-size: 1.25rem; }
+  }
+
+  .ProseMirror:focus {
+    outline: none;
+  }
+
+  .ProseMirror a {
+    color: var(--color-accent-blue, #3B82F6);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  /* Editable caption placeholder for chart/map/image blocks */
+  [data-placeholder]:empty::before {
+    content: attr(data-placeholder);
+    color: #999;
+    pointer-events: none;
+    font-style: italic;
+  }
+
+  .ProseMirror h1, .ProseMirror h2, .ProseMirror h3, .ProseMirror h4 {
+    font-weight: 700;
+    color: #0A0A0A;
+  }
+
+  .ProseMirror h1 {
+    font-size: 2.25rem;
+    line-height: 1.2;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .ProseMirror h2 {
+    font-size: 1.75rem;
+    line-height: 1.25;
+    margin-top: 1.75rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .ProseMirror h3 {
+    font-size: 1.375rem;
+    line-height: 1.3;
+    margin-top: 1.5rem;
+    margin-bottom: 0.375rem;
+  }
+
+  .ProseMirror h4 {
+    font-size: 1.125rem;
+    line-height: 1.4;
+    margin-top: 1.25rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .ProseMirror blockquote {
+    border-left: 4px solid #FFE500;
+    padding-left: 1.25rem;
+    margin: 1.5rem 0;
+    color: #3D3D3D;
+    font-style: italic;
+  }
+
+  .ProseMirror ul {
+    list-style-type: disc;
+    padding-left: 1.5rem;
+    margin: 1rem 0;
+  }
+
+  .ProseMirror ol {
+    list-style-type: decimal;
+    padding-left: 1.5rem;
+    margin: 1rem 0;
+  }
+
+  .ProseMirror li {
+    margin-bottom: 0.25rem;
+  }
+
+  .ProseMirror code {
+    background-color: #F5F3E7;
+    padding: 0.125rem 0.375rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.875em;
+    border: 1px solid #0A0A0A;
+  }
+
+  .ProseMirror pre {
+    background-color: #F5F3E7;
+    border: 2px solid #0A0A0A;
+    padding: 1rem;
+    margin: 1.5rem 0;
+    overflow-x: auto;
+  }
+
+  .ProseMirror pre code {
+    background: none;
+    border: none;
+    padding: 0;
+  }
+
+  .ProseMirror hr {
+    border: none;
+    border-top: 4px solid #0A0A0A;
+    margin: 2rem 0;
+  }
+
+  .ProseMirror table {
+    border-collapse: collapse;
+    border: 4px solid #0A0A0A;
+    margin: 1.5rem 0;
+    width: 100%;
+  }
+
+  .ProseMirror th {
+    background-color: #F5F3E7;
+    border: 2px solid #0A0A0A;
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    font-weight: 700;
+    font-size: 0.875rem;
+  }
+
+  .ProseMirror td {
+    border: 2px solid #0A0A0A;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  .ProseMirror tr:nth-child(even) td {
+    background-color: #F5F3E7;
+  }
+
+  .ProseMirror .selectedCell {
+    background-color: #FFE500;
+  }
+
+  /* Table column resize handle */
+  .ProseMirror .column-resize-handle {
+    position: absolute;
+    right: -2px;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background-color: #FFE500;
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  .ProseMirror.resize-cursor {
+    cursor: col-resize;
+  }
+
+  .ProseMirror mark {
+    background-color: #FFE500;
+    padding: 0.125rem 0.25rem;
+  }
+
+  .ProseMirror p.is-editor-empty:first-child::before {
+    color: #3D3D3D;
+    font-style: normal;
+    font-weight: 500;
+  }
+
+  /* Chart SVG — scale to container width */
+  .chart-svg-container svg {
+    width: 100%;
+    height: auto;
+  }
+
+  /* Global drag handle */
+  .global-drag-handle {
+    position: fixed;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    opacity: 0;
+    pointer-events: none;
+    cursor: grab;
+    color: #999;
+    background: transparent;
+    border: none;
+    padding: 0;
+    border-radius: 0;
+    transition: opacity 0.15s ease, color 0.1s ease;
+    z-index: 50;
+  }
+
+  .global-drag-handle:hover {
+    color: #0A0A0A;
+  }
+
+  .global-drag-handle:active {
+    cursor: grabbing;
+  }
+
+  /* While dragging, dim the source block */
+  .ProseMirror .ProseMirror-selectednode {
+    outline: 2px solid #FFE500;
+    outline-offset: 2px;
+  }
+}
+
+/* Safe area insets for notch-equipped devices */
+@supports (padding: env(safe-area-inset-bottom)) {
+  body {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
